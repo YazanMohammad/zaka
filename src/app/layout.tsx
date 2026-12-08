@@ -13,7 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body className="antialiased min-h-screen" style={{ background: "#f8f5f0" }}>
+      <body className="antialiased min-h-screen">
         {children}
       </body>
     </html>

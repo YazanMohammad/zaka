@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { addToHistory } from "@/lib/history";
 
 interface Props {
@@ -10,7 +10,8 @@ interface Props {
 }
 
 export default function ZakatTijara({ onResult, liveGoldPrice, currency, onCurrencyChange }: Props) {
-  const [goldPricePerGram, setGoldPricePerGram] = useState("");
+  const [goldPricePerGram, setGoldPricePerGram] = useState(() => liveGoldPrice?.toFixed(2) ?? "");
+  const [previousGoldPrice, setPreviousGoldPrice] = useState(liveGoldPrice);
   const [goodsValue, setGoodsValue] = useState("");
   const [cashInBusiness, setCashInBusiness] = useState("");
   const [receivables, setReceivables] = useState("");
@@ -19,9 +20,10 @@ export default function ZakatTijara({ onResult, liveGoldPrice, currency, onCurre
 
   const NISAB_GOLD_GRAMS = 85;
 
-  useEffect(() => {
+  if (previousGoldPrice !== liveGoldPrice) {
+    setPreviousGoldPrice(liveGoldPrice);
     if (liveGoldPrice != null) setGoldPricePerGram(liveGoldPrice.toFixed(2));
-  }, [liveGoldPrice]);
+  }
 
   function calculate() {
     const gPrice = parseFloat(goldPricePerGram) || 0;
@@ -66,16 +68,16 @@ export default function ZakatTijara({ onResult, liveGoldPrice, currency, onCurre
 
   return (
     <div>
-      <div className="mb-5 p-4 rounded-xl" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0" }}>
-        <p className="text-sm" style={{ color: "#065f46" }}>
+      <div className="mb-5 calculation-note">
+        <p className="text-sm" style={{ color: "var(--secondary)" }}>
           <strong>كيفية الحساب:</strong> (قيمة البضاعة بسعر البيع + النقد + الديون المرجوة - الالتزامات المستحقة) × 2.5% · تُقوَّم البضاعة بسعر السوق عند نهاية الحول
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-4">
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">العملة</label>
-          <select className="input-field" value={currency} onChange={e => onCurrencyChange(e.target.value)}>
+          <label htmlFor="zakattijara-field-0" className="block text-sm font-medium mb-1 text-gray-700">العملة</label>
+          <select id="zakattijara-field-0" className="input-field" value={currency} onChange={e => onCurrencyChange(e.target.value)}>
             <option value="JOD">دينار أردني (JOD)</option>
             <option value="SAR">ريال سعودي (SAR)</option>
             <option value="EGP">جنيه مصري (EGP)</option>
@@ -89,31 +91,31 @@ export default function ZakatTijara({ onResult, liveGoldPrice, currency, onCurre
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">
+          <label htmlFor="zakattijara-field-1" className="block text-sm font-medium mb-1 text-gray-700">
             سعر الذهب عيار 24 (للجرام) — لحساب النصاب
             {liveGoldPrice != null && <span className="text-green-600 text-xs mr-2">● مباشر</span>}
           </label>
-          <input type="number" className="input-field" placeholder="مثال: 250" value={goldPricePerGram} onChange={e => setGoldPricePerGram(e.target.value)} />
+          <input id="zakattijara-field-1" type="number" className="input-field" placeholder="مثال: 250" value={goldPricePerGram} onChange={e => setGoldPricePerGram(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">قيمة البضائع بسعر البيع الحالي</label>
-          <input type="number" className="input-field" placeholder="0" value={goodsValue} onChange={e => setGoodsValue(e.target.value)} />
+          <label htmlFor="zakattijara-field-2" className="block text-sm font-medium mb-1 text-gray-700">قيمة البضائع بسعر البيع الحالي</label>
+          <input id="zakattijara-field-2" type="number" className="input-field" placeholder="0" value={goodsValue} onChange={e => setGoodsValue(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">النقد والسيولة في المنشأة</label>
-          <input type="number" className="input-field" placeholder="0" value={cashInBusiness} onChange={e => setCashInBusiness(e.target.value)} />
+          <label htmlFor="zakattijara-field-3" className="block text-sm font-medium mb-1 text-gray-700">النقد والسيولة في المنشأة</label>
+          <input id="zakattijara-field-3" type="number" className="input-field" placeholder="0" value={cashInBusiness} onChange={e => setCashInBusiness(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">الديون المرجوة (ما يُستحق لك من عملاء)</label>
-          <input type="number" className="input-field" placeholder="0" value={receivables} onChange={e => setReceivables(e.target.value)} />
+          <label htmlFor="zakattijara-field-4" className="block text-sm font-medium mb-1 text-gray-700">الديون المرجوة (ما يُستحق لك من عملاء)</label>
+          <input id="zakattijara-field-4" type="number" className="input-field" placeholder="0" value={receivables} onChange={e => setReceivables(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">الالتزامات المستحقة عليك</label>
-          <input type="number" className="input-field" placeholder="0" value={liabilities} onChange={e => setLiabilities(e.target.value)} />
+          <label htmlFor="zakattijara-field-5" className="block text-sm font-medium mb-1 text-gray-700">الالتزامات المستحقة عليك</label>
+          <input id="zakattijara-field-5" type="number" className="input-field" placeholder="0" value={liabilities} onChange={e => setLiabilities(e.target.value)} />
         </div>
       </div>
 

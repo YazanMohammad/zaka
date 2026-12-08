@@ -1,27 +1,15 @@
 "use client";
-import { useState, useEffect } from "react";
-import { getHistory, clearHistory, HistoryEntry } from "@/lib/history";
+import { useSyncExternalStore } from "react";
+import { clearHistory, getHistorySnapshot, getServerHistorySnapshot, subscribeHistory, HistoryEntry } from "@/lib/history";
 
-interface Props {
-  refreshKey: number;
-}
-
-export default function HistoryPanel({ refreshKey }: Props) {
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
-
-  useEffect(() => {
-    setHistory(getHistory());
-  }, [refreshKey]);
-
-  function handleClear() {
-    clearHistory();
-    setHistory([]);
-  }
+export default function HistoryPanel() {
+  const snapshot = useSyncExternalStore(subscribeHistory, getHistorySnapshot, getServerHistorySnapshot);
+  const history: HistoryEntry[] = JSON.parse(snapshot);
+  function handleClear() { clearHistory(); }
 
   if (history.length === 0) {
     return (
       <div className="text-center py-10 text-gray-400">
-        <div className="text-5xl mb-3">📋</div>
         <p>لا يوجد سجل حسابات بعد</p>
         <p className="text-sm mt-1">احسب زكاتك وستظهر هنا</p>
       </div>

@@ -55,16 +55,16 @@ export default function ZakatFitr({ onResult, currency, onCurrencyChange }: Prop
 
   return (
     <div>
-      <div className="mb-5 p-4 rounded-xl" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0" }}>
-        <p className="text-sm" style={{ color: "#065f46" }}>
+      <div className="mb-5 calculation-note">
+        <p className="text-sm" style={{ color: "var(--secondary)" }}>
           <strong>المقدار:</strong> صاع (~2.5 كجم) من غالب قوت البلد عن كل فرد · <strong>الوقت:</strong> قبل صلاة عيد الفطر · <strong>يجوز:</strong> إخراجها نقداً بالقيمة
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-4">
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">العملة</label>
-          <select className="input-field" value={currency} onChange={e => onCurrencyChange(e.target.value)}>
+          <label htmlFor="zakatfitr-field-0" className="block text-sm font-medium mb-1 text-gray-700">العملة</label>
+          <select id="zakatfitr-field-0" className="input-field" value={currency} onChange={e => onCurrencyChange(e.target.value)}>
             <option value="JOD">دينار أردني (JOD)</option>
             <option value="SAR">ريال سعودي (SAR)</option>
             <option value="EGP">جنيه مصري (EGP)</option>
@@ -78,18 +78,18 @@ export default function ZakatFitr({ onResult, currency, onCurrencyChange }: Prop
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">عدد أفراد الأسرة (من تعولهم)</label>
-          <input type="number" min="1" className="input-field" placeholder="1" value={members} onChange={e => setMembers(e.target.value)} />
+          <label htmlFor="zakatfitr-field-1" className="block text-sm font-medium mb-1 text-gray-700">عدد أفراد الأسرة (من تعولهم)</label>
+          <input id="zakatfitr-field-1" type="number" min="1" className="input-field" placeholder="1" value={members} onChange={e => setMembers(e.target.value)} />
         </div>
 
         <div className="sm:col-span-2">
           <label className="block text-sm font-medium mb-2 text-gray-700">طريقة الإخراج</label>
           <div className="flex gap-3">
-            <label className="flex items-center gap-2 cursor-pointer flex-1 p-3 rounded-xl border-2 transition-all" style={{ borderColor: payMethod === "cash" ? "#2d9e5e" : "#e2e8f0", background: payMethod === "cash" ? "#ecfdf5" : "white" }}>
+            <label className="flex items-center gap-2 cursor-pointer flex-1 p-3 rounded-xl border-2 transition-all" style={{ borderColor: payMethod === "cash" ? "#0071e3" : "#e2e8f0", background: payMethod === "cash" ? "#f5f5f7" : "white" }}>
               <input type="radio" name="payMethod" value="cash" checked={payMethod === "cash"} onChange={() => setPayMethod("cash")} className="accent-green-600" />
               <span className="text-sm"><strong>نقداً</strong><br /><span className="text-gray-500">قيمة الصاع نقداً</span></span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer flex-1 p-3 rounded-xl border-2 transition-all" style={{ borderColor: payMethod === "food" ? "#2d9e5e" : "#e2e8f0", background: payMethod === "food" ? "#ecfdf5" : "white" }}>
+            <label className="flex items-center gap-2 cursor-pointer flex-1 p-3 rounded-xl border-2 transition-all" style={{ borderColor: payMethod === "food" ? "#0071e3" : "#e2e8f0", background: payMethod === "food" ? "#f5f5f7" : "white" }}>
               <input type="radio" name="payMethod" value="food" checked={payMethod === "food"} onChange={() => setPayMethod("food")} className="accent-green-600" />
               <span className="text-sm"><strong>طعاماً</strong><br /><span className="text-gray-500">احسب القيمة النقدية</span></span>
             </label>
@@ -98,13 +98,13 @@ export default function ZakatFitr({ onResult, currency, onCurrencyChange }: Prop
 
         {payMethod === "cash" ? (
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-700">قيمة الفطرة للفرد الواحد</label>
-            <input type="number" className="input-field" placeholder="مثال: 25" value={cashPerPerson} onChange={e => setCashPerPerson(e.target.value)} />
+            <label htmlFor="zakatfitr-field-2" className="block text-sm font-medium mb-1 text-gray-700">قيمة الفطرة للفرد الواحد</label>
+            <input id="zakatfitr-field-2" type="number" className="input-field" placeholder="مثال: 25" value={cashPerPerson} onChange={e => setCashPerPerson(e.target.value)} />
           </div>
         ) : (
           <div>
-            <label className="block text-sm font-medium mb-1 text-gray-700">سعر الكيلوجرام من الطعام</label>
-            <input type="number" className="input-field" placeholder="مثال: 5" value={pricePerKg} onChange={e => setPricePerKg(e.target.value)} />
+            <label htmlFor="zakatfitr-field-3" className="block text-sm font-medium mb-1 text-gray-700">سعر الكيلوجرام من الطعام</label>
+            <input id="zakatfitr-field-3" type="number" className="input-field" placeholder="مثال: 5" value={pricePerKg} onChange={e => setPricePerKg(e.target.value)} />
           </div>
         )}
       </div>

@@ -122,7 +122,7 @@ function ReportContent({ history, prices, currency, generatedAt }: {
           <h2 style={{ fontSize: "15px", fontWeight: "bold", color: "#0d4a26", borderRight: "4px solid #2d9e5e", paddingRight: "10px", marginBottom: "16px" }}>
             تفاصيل كل حساب
           </h2>
-          {history.filter(e => e.inputs && e.inputs.length > 0).map((entry, i) => (
+          {history.filter(e => e.inputs && e.inputs.length > 0).map((entry) => (
             <div key={entry.id} style={{ marginBottom: "20px", border: "1px solid #e2e8f0", borderRadius: "10px", overflow: "hidden" }}>
               <div style={{ background: "#ecfdf5", padding: "10px 14px", borderBottom: "1px solid #a7f3d0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontWeight: "700", color: "#0d4a26" }}>{entry.type}</span>
@@ -180,6 +180,8 @@ function ReportContent({ history, prices, currency, generatedAt }: {
 
 export default function ExportPDF({ prices, selectedCurrency }: Props) {
   const [loading, setLoading] = useState(false);
+  const [reportHistory, setReportHistory] = useState<HistoryEntry[]>([]);
+  const [generatedAt, setGeneratedAt] = useState("");
   const reportRef = useRef<HTMLDivElement>(null);
 
   async function exportPDF() {
@@ -189,6 +191,11 @@ export default function ExportPDF({ prices, selectedCurrency }: Props) {
       return;
     }
 
+    setReportHistory(history);
+    setGeneratedAt(new Date().toLocaleString("ar-SA", {
+      year: "numeric", month: "long", day: "numeric",
+      hour: "2-digit", minute: "2-digit",
+    }));
     setLoading(true);
     try {
       const [{ default: jsPDF }, { default: html2canvas }] = await Promise.all([
@@ -196,6 +203,8 @@ export default function ExportPDF({ prices, selectedCurrency }: Props) {
         import("html2canvas"),
       ]);
 
+      // Let React commit the captured report before reading its DOM.
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
       const element = reportRef.current;
       if (!element) return;
 
@@ -238,19 +247,14 @@ export default function ExportPDF({ prices, selectedCurrency }: Props) {
     }
   }
 
-  const history = typeof window !== "undefined" ? getHistory() : [];
-  const now = new Date().toLocaleString("ar-SA", {
-    year: "numeric", month: "long", day: "numeric",
-    hour: "2-digit", minute: "2-digit",
-  });
 
   return (
     <>
       <button
         onClick={exportPDF}
         disabled={loading}
-        className="btn-primary flex items-center justify-center gap-2"
-        style={{ background: loading ? "#94a3b8" : "linear-gradient(135deg, #0d4a26, #1a6b3a)" }}
+        className="btn-secondary flex items-center justify-center gap-2 w-full"
+        aria-busy={loading}
       >
         {loading ? (
           <>
@@ -259,20 +263,19 @@ export default function ExportPDF({ prices, selectedCurrency }: Props) {
           </>
         ) : (
           <>
-            <span>📄</span>
             تصدير تقرير PDF
           </>
         )}
       </button>
 
       {/* Hidden report for capture */}
-      <div style={{ position: "fixed", top: "-9999px", left: "-9999px", zIndex: -1 }}>
+      <div aria-hidden="true" style={{ position: "fixed", top: "-9999px", left: "-9999px", zIndex: -1 }}>
         <div ref={reportRef}>
           <ReportContent
-            history={history}
+            history={reportHistory}
             prices={prices}
             currency={selectedCurrency}
-            generatedAt={now}
+            generatedAt={generatedAt}
           />
         </div>
       </div>

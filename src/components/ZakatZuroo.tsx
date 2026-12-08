@@ -56,16 +56,16 @@ export default function ZakatZuroo({ onResult, currency, onCurrencyChange }: Pro
 
   return (
     <div>
-      <div className="mb-5 p-4 rounded-xl" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0" }}>
-        <p className="text-sm" style={{ color: "#065f46" }}>
+      <div className="mb-5 calculation-note">
+        <p className="text-sm" style={{ color: "var(--secondary)" }}>
           <strong>النصاب:</strong> 5 أوسق ≈ 612 كجم · <strong>10%</strong> ماء مطر/أنهار · <strong>5%</strong> آلات/مضخات · <strong>الوقت:</strong> عند الحصاد (لا يشترط الحول)
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-4">
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">العملة</label>
-          <select className="input-field" value={currency} onChange={e => onCurrencyChange(e.target.value)}>
+          <label htmlFor="zakatzuroo-field-0" className="block text-sm font-medium mb-1 text-gray-700">العملة</label>
+          <select id="zakatzuroo-field-0" className="input-field" value={currency} onChange={e => onCurrencyChange(e.target.value)}>
             <option value="JOD">دينار أردني (JOD)</option>
             <option value="SAR">ريال سعودي (SAR)</option>
             <option value="EGP">جنيه مصري (EGP)</option>
@@ -76,23 +76,23 @@ export default function ZakatZuroo({ onResult, currency, onCurrencyChange }: Pro
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">كمية المحصول (كيلوجرام)</label>
-          <input type="number" className="input-field" placeholder={`النصاب: ${NISAB_MIN_KG} كجم`} value={harvestKg} onChange={e => setHarvestKg(e.target.value)} />
+          <label htmlFor="zakatzuroo-field-1" className="block text-sm font-medium mb-1 text-gray-700">كمية المحصول (كيلوجرام)</label>
+          <input id="zakatzuroo-field-1" type="number" className="input-field" placeholder={`النصاب: ${NISAB_MIN_KG} كجم`} value={harvestKg} onChange={e => setHarvestKg(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">سعر الكيلو (اختياري — لحساب القيمة النقدية)</label>
-          <input type="number" className="input-field" placeholder="0" value={pricePerKg} onChange={e => setPricePerKg(e.target.value)} />
+          <label htmlFor="zakatzuroo-field-2" className="block text-sm font-medium mb-1 text-gray-700">سعر الكيلو (اختياري — لحساب القيمة النقدية)</label>
+          <input id="zakatzuroo-field-2" type="number" className="input-field" placeholder="0" value={pricePerKg} onChange={e => setPricePerKg(e.target.value)} />
         </div>
 
         <div>
           <label className="block text-sm font-medium mb-2 text-gray-700">نوع الري</label>
           <div className="flex gap-3">
-            <label className="flex items-center gap-2 cursor-pointer flex-1 p-3 rounded-xl border-2 transition-all" style={{ borderColor: irrigationType === "rain" ? "#2d9e5e" : "#e2e8f0", background: irrigationType === "rain" ? "#ecfdf5" : "white" }}>
+            <label className="flex items-center gap-2 cursor-pointer flex-1 p-3 rounded-xl border-2 transition-all" style={{ borderColor: irrigationType === "rain" ? "#0071e3" : "#e2e8f0", background: irrigationType === "rain" ? "#f5f5f7" : "white" }}>
               <input type="radio" name="irrigation" value="rain" checked={irrigationType === "rain"} onChange={() => setIrrigationType("rain")} className="accent-green-600" />
               <span className="text-sm"><strong>مطر / أنهار</strong><br /><span className="text-gray-500">10% العشر</span></span>
             </label>
-            <label className="flex items-center gap-2 cursor-pointer flex-1 p-3 rounded-xl border-2 transition-all" style={{ borderColor: irrigationType === "machine" ? "#2d9e5e" : "#e2e8f0", background: irrigationType === "machine" ? "#ecfdf5" : "white" }}>
+            <label className="flex items-center gap-2 cursor-pointer flex-1 p-3 rounded-xl border-2 transition-all" style={{ borderColor: irrigationType === "machine" ? "#0071e3" : "#e2e8f0", background: irrigationType === "machine" ? "#f5f5f7" : "white" }}>
               <input type="radio" name="irrigation" value="machine" checked={irrigationType === "machine"} onChange={() => setIrrigationType("machine")} className="accent-green-600" />
               <span className="text-sm"><strong>آلات / مضخات</strong><br /><span className="text-gray-500">5% نصف العشر</span></span>
             </label>

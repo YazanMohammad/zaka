@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { addToHistory } from "@/lib/history";
 
 interface Props {
@@ -11,10 +11,12 @@ interface Props {
 }
 
 export default function ZakatMal({ onResult, liveGoldPrice, liveSilverPrice, currency, onCurrencyChange }: Props) {
-  const [goldPricePerGram, setGoldPricePerGram] = useState("");
+  const [goldPricePerGram, setGoldPricePerGram] = useState(() => liveGoldPrice?.toFixed(2) ?? "");
+  const [previousGoldPrice, setPreviousGoldPrice] = useState(liveGoldPrice);
   const [goldGrams, setGoldGrams] = useState("");
   const [silverGrams, setSilverGrams] = useState("");
-  const [silverPricePerGram, setSilverPricePerGram] = useState("");
+  const [silverPricePerGram, setSilverPricePerGram] = useState(() => liveSilverPrice?.toFixed(3) ?? "");
+  const [previousSilverPrice, setPreviousSilverPrice] = useState(liveSilverPrice);
   const [cash, setCash] = useState("");
   const [bankBalance, setBankBalance] = useState("");
   const [investments, setInvestments] = useState("");
@@ -24,14 +26,15 @@ export default function ZakatMal({ onResult, liveGoldPrice, liveSilverPrice, cur
   const NISAB_GOLD_GRAMS = 85;
   const NISAB_SILVER_GRAMS = 595;
 
-  // Auto-fill when live prices update
-  useEffect(() => {
+  if (previousGoldPrice !== liveGoldPrice) {
+    setPreviousGoldPrice(liveGoldPrice);
     if (liveGoldPrice != null) setGoldPricePerGram(liveGoldPrice.toFixed(2));
-  }, [liveGoldPrice]);
+  }
 
-  useEffect(() => {
+  if (previousSilverPrice !== liveSilverPrice) {
+    setPreviousSilverPrice(liveSilverPrice);
     if (liveSilverPrice != null) setSilverPricePerGram(liveSilverPrice.toFixed(3));
-  }, [liveSilverPrice]);
+  }
 
   function calculate() {
     const gPrice = parseFloat(goldPricePerGram) || 0;
@@ -90,16 +93,16 @@ export default function ZakatMal({ onResult, liveGoldPrice, liveSilverPrice, cur
 
   return (
     <div>
-      <div className="mb-5 p-4 rounded-xl" style={{ background: "#ecfdf5", border: "1px solid #a7f3d0" }}>
-        <p className="text-sm" style={{ color: "#065f46" }}>
+      <div className="mb-5 calculation-note">
+        <p className="text-sm" style={{ color: "var(--secondary)" }}>
           <strong>النصاب:</strong> 85 جرام ذهب خالص (عيار 24) أو 595 جرام فضة · <strong>المقدار:</strong> 2.5% (ربع العشر) · <strong>الشرط:</strong> حوالان الحول
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 mb-4">
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">العملة</label>
-          <select className="input-field" value={currency} onChange={e => onCurrencyChange(e.target.value)}>
+          <label htmlFor="zakatmal-field-0" className="block text-sm font-medium mb-1 text-gray-700">العملة</label>
+          <select id="zakatmal-field-0" className="input-field" value={currency} onChange={e => onCurrencyChange(e.target.value)}>
             <option value="JOD">دينار أردني (JOD)</option>
             <option value="SAR">ريال سعودي (SAR)</option>
             <option value="EGP">جنيه مصري (EGP)</option>
@@ -115,49 +118,49 @@ export default function ZakatMal({ onResult, liveGoldPrice, liveSilverPrice, cur
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">
+          <label htmlFor="zakatmal-field-1" className="block text-sm font-medium mb-1 text-gray-700">
             سعر الذهب عيار 24 (للجرام)
             {liveGoldPrice != null && <span className="text-green-600 text-xs mr-2">● مباشر</span>}
           </label>
-          <input type="number" className="input-field" placeholder="مثال: 250" value={goldPricePerGram} onChange={e => setGoldPricePerGram(e.target.value)} />
+          <input id="zakatmal-field-1" type="number" className="input-field" placeholder="مثال: 250" value={goldPricePerGram} onChange={e => setGoldPricePerGram(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">ما تملكه من الذهب (بالجرام)</label>
-          <input type="number" className="input-field" placeholder="0" value={goldGrams} onChange={e => setGoldGrams(e.target.value)} />
+          <label htmlFor="zakatmal-field-2" className="block text-sm font-medium mb-1 text-gray-700">ما تملكه من الذهب (بالجرام)</label>
+          <input id="zakatmal-field-2" type="number" className="input-field" placeholder="0" value={goldGrams} onChange={e => setGoldGrams(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">
+          <label htmlFor="zakatmal-field-3" className="block text-sm font-medium mb-1 text-gray-700">
             سعر الفضة (للجرام)
             {liveSilverPrice != null && <span className="text-green-600 text-xs mr-2">● مباشر</span>}
           </label>
-          <input type="number" className="input-field" placeholder="مثال: 3" value={silverPricePerGram} onChange={e => setSilverPricePerGram(e.target.value)} />
+          <input id="zakatmal-field-3" type="number" className="input-field" placeholder="مثال: 3" value={silverPricePerGram} onChange={e => setSilverPricePerGram(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">ما تملكه من الفضة (بالجرام)</label>
-          <input type="number" className="input-field" placeholder="0" value={silverGrams} onChange={e => setSilverGrams(e.target.value)} />
+          <label htmlFor="zakatmal-field-4" className="block text-sm font-medium mb-1 text-gray-700">ما تملكه من الفضة (بالجرام)</label>
+          <input id="zakatmal-field-4" type="number" className="input-field" placeholder="0" value={silverGrams} onChange={e => setSilverGrams(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">النقد والمدخرات</label>
-          <input type="number" className="input-field" placeholder="0" value={cash} onChange={e => setCash(e.target.value)} />
+          <label htmlFor="zakatmal-field-5" className="block text-sm font-medium mb-1 text-gray-700">النقد والمدخرات</label>
+          <input id="zakatmal-field-5" type="number" className="input-field" placeholder="0" value={cash} onChange={e => setCash(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">الأرصدة البنكية</label>
-          <input type="number" className="input-field" placeholder="0" value={bankBalance} onChange={e => setBankBalance(e.target.value)} />
+          <label htmlFor="zakatmal-field-6" className="block text-sm font-medium mb-1 text-gray-700">الأرصدة البنكية</label>
+          <input id="zakatmal-field-6" type="number" className="input-field" placeholder="0" value={bankBalance} onChange={e => setBankBalance(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">الاستثمارات والأسهم</label>
-          <input type="number" className="input-field" placeholder="0" value={investments} onChange={e => setInvestments(e.target.value)} />
+          <label htmlFor="zakatmal-field-7" className="block text-sm font-medium mb-1 text-gray-700">الاستثمارات والأسهم</label>
+          <input id="zakatmal-field-7" type="number" className="input-field" placeholder="0" value={investments} onChange={e => setInvestments(e.target.value)} />
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1 text-gray-700">الديون المستحقة عليك</label>
-          <input type="number" className="input-field" placeholder="0" value={debts} onChange={e => setDebts(e.target.value)} />
+          <label htmlFor="zakatmal-field-8" className="block text-sm font-medium mb-1 text-gray-700">الديون المستحقة عليك</label>
+          <input id="zakatmal-field-8" type="number" className="input-field" placeholder="0" value={debts} onChange={e => setDebts(e.target.value)} />
         </div>
       </div>
 
